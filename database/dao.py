@@ -15,7 +15,7 @@ class DAO:
             cursor = conn.cursor(dictionary=True)
             try:
 
-                query = """SELECT * FROM stazione"""
+                query = """ SELECT * FROM stazione """
                 cursor.execute(query)
                 result = []
                 for row in cursor:
@@ -36,9 +36,9 @@ class DAO:
             cursor = conn.cursor(dictionary=True)
             try:
 
-                query = """SELECT * 
+                query = """ SELECT * 
                             FROM tratta
-                            WHERE anno<=%s"""
+                            WHERE anno<=%s """
                 cursor.execute(query,(anno,))
                 result = []
                 for row in cursor:

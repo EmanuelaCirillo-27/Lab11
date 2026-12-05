@@ -92,6 +92,7 @@ class Model:
     def get_reachable_bfs_tree(self, start):
         albero = nx.dfs_tree(self.G, start)
         albero = list(albero)
+        # Elimino dalla lista la stazione da cui parto
         albero.pop(0)
         return albero
 
@@ -101,13 +102,14 @@ class Model:
 
         def ricorsione(nodo):
 
-            visitati.add(nodo)
-            elenco_nodi.append(nodo)
-            for vicino in self.G.neighbors(nodo):
-                if vicino not in visitati:
-                    ricorsione(vicino)
+            visitati.add(nodo) # Aggiungo all'insieme il nodo (stazione) in cui mi trovo
+            elenco_nodi.append(nodo) # Aggiungo alla lista il nodo (stazione) in cui mi trovo
+            for vicino in self.G.neighbors(nodo): # Per i nodi vicini al nodo in cui mi trovo
+                if vicino not in visitati: # Se il nodo vicino che sto considerando non è ancora stato visitato
+                    ricorsione(vicino) # Faccio partire la ricorsione per quel nodo vicino considerato, dal quale vedrò a sua volta i suoi vicini
 
-        # Faccio partire la ricorsione
+        # Faccio partire la ricorsione per la prima volta col nodo di partenza
         ricorsione(start)
+        # Elimino dalla lista la stazione da cui parto
         elenco_nodi.pop(0)
         return elenco_nodi

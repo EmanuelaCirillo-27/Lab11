@@ -5,6 +5,10 @@ from database.dao import DAO
 class Model:
     def __init__(self):
         self.G = nx.Graph()
+        self._lista_stazioni = None
+        self._dizionario_stazioni = {}
+
+
 
     def build_graph(self, year: int):
         """
@@ -13,14 +17,35 @@ class Model:
         Quindi il grafo avrà solo i nodi che appartengono almeno ad una tratta, non tutti quelli disponibili.
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
-        # TODO
+        self.G.clear()
+
+        if self._lista_stazioni is None:
+            self._lista_stazioni = DAO.read_all_stazioni()
+
+        for stazione in self._lista_stazioni:
+            self._dizionario_stazioni[stazione.id] = stazione
+
+        archi =  DAO.read_all_tratte(year, self._dizionario_stazioni)
+
+        for arco in archi:
+            self.G.add_edge(arco.id_stazione1, arco.id_stazione2)
+
+        return self.G
+
+
 
     def get_nodes(self):
         """
         Restituisce la lista delle stazioni presenti nel grafo.
         :return: lista delle stazioni presenti nel grafo.
         """
-        # TODO
+        lista=[]
+        for stazione in self.G.nodes():
+            lista.append(stazione)
+
+        return sorted(lista, key=lambda x: x.id)
+
+
 
     def get_num_neighbors(self, node):
         """
@@ -28,14 +53,16 @@ class Model:
         :param node: una stazione (cioè un nodo del grafo)
         :return: numero di vicini diretti del nodo indicato
         """
-        # TODO
+        num_vicini = len(list(self.G.neighbors(node)))
+        return num_vicini
+
 
     def get_num_connected_components(self):
         """
         Restituisce il numero di componenti connesse del grafo.
         :return: numero di componenti connesse
         """
-        # TODO
+        return len(list(nx.connected_components(self.G)))
 
     def get_reachable(self, start):
         """
@@ -54,4 +81,33 @@ class Model:
         return a
         """
 
-        # TODO
+        a = self.get_reachable_bfs_tree(start)
+
+        b = self.get_reachable_recursive(start)
+
+
+        return b
+
+
+    def get_reachable_bfs_tree(self, start):
+        albero = nx.dfs_tree(self.G, start)
+        albero = list(albero)
+        albero.pop(0)
+        return albero
+
+    def get_reachable_recursive(self, start):
+        visitati = set()  # Insieme che uso per tener traccia dei nodi già visitati
+        elenco_nodi = []  # Lista che terrà in ordine i nodi dell'albero di visita
+
+        def ricorsione(nodo):
+
+            visitati.add(nodo)
+            elenco_nodi.append(nodo)
+            for vicino in self.G.neighbors(nodo):
+                if vicino not in visitati:
+                    ricorsione(vicino)
+
+        # Faccio partire la ricorsione
+        ricorsione(start)
+        elenco_nodi.pop(0)
+        return elenco_nodi

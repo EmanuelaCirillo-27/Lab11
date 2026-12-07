@@ -14,7 +14,7 @@ class DAO:
         try:
             cursor = conn.cursor(dictionary=True)
             try:
-
+                # Query che legge tutte le stazioni dal DB
                 query = """ SELECT * FROM stazione """
                 cursor.execute(query)
                 result = []
@@ -35,15 +35,17 @@ class DAO:
         try:
             cursor = conn.cursor(dictionary=True)
             try:
-
+                # Query che filtra le tratte fino all'anno passato dall'utente
                 query = """ SELECT * 
                             FROM tratta
                             WHERE anno<=%s """
                 cursor.execute(query,(anno,))
                 result = []
                 for row in cursor:
+                    # Recupero gli oggetti Stazione già creati partendo dai rispettivi ID nella riga
                     stazione1 = dizionario_stazioni[row["id_stazione1"]]
                     stazione2 = dizionario_stazioni[row["id_stazione2"]]
+                    # Creo l'oggetto Tratta collegando i due oggetti Stazione e i campi della riga
                     tratta = Tratta(row["id"], stazione1, stazione2, row["distanza"], row["tipo"], row["durata"], row["anno"])
                     result.append(tratta)
                 return result

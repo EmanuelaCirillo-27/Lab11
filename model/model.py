@@ -4,8 +4,8 @@ from database.dao import DAO
 
 class Model:
     def __init__(self):
-        self.G = nx.Graph()
-        self._lista_stazioni = None
+        self.G = nx.Graph() # Grafo non orientato delle stazioni
+        self._lista_stazioni = None # Lista di tutte le stazioni lette dal DB
         self._dizionario_stazioni = {}
 
 
@@ -17,16 +17,20 @@ class Model:
         Quindi il grafo avrà solo i nodi che appartengono almeno ad una tratta, non tutti quelli disponibili.
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
-        self.G.clear()
+        self.G.clear() # Svuoto il grafo precedente prima di ricostruirlo
 
+        # Carico tutte le stazioni dal DB solo la prima volta
         if self._lista_stazioni is None:
             self._lista_stazioni = DAO.read_all_stazioni()
 
+        # Popolo il dizionario così il DAO può risalire agli oggetti Stazione dagli id
         for stazione in self._lista_stazioni:
             self._dizionario_stazioni[stazione.id] = stazione
 
+        # Recupero solo le tratte attive fino all'anno indicato
         archi =  DAO.read_all_tratte(year, self._dizionario_stazioni)
 
+        # Aggiungo ogni tratta come arco (e i relativi nodi collegati entrano a far parte direttamente nel grafo)
         for arco in archi:
             self.G.add_edge(arco.id_stazione1, arco.id_stazione2)
 
@@ -40,6 +44,7 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         lista=[]
+        # Prendo solo i nodi effettivamente presenti nel grafo (non tutte le stazioni del DB)
         for stazione in self.G.nodes():
             lista.append(stazione)
 
@@ -90,8 +95,8 @@ class Model:
 
 
     def get_reachable_bfs_tree(self, start):
-        albero = nx.dfs_tree(self.G, start)
-        albero = list(albero)
+        albero = nx.dfs_tree(self.G, start) # Costruisco l'albero di visita a partire da start
+        albero = list(albero) # Converto i nodi dell'albero in lista
         # Elimino dalla lista la stazione da cui parto
         albero.pop(0)
         return albero
